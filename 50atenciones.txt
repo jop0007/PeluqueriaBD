@@ -1,0 +1,75 @@
+DO $$
+DECLARE
+  i   int;
+  v_cliente int;
+  v_nserv   int;
+  v_servicios   int[];
+  v_peluqueras  int[];
+  v_duraciones  int[];
+  v_metodo      text;
+  v_fecha       timestamp;
+BEGIN
+  FOR i IN 1..50 LOOP
+    -- Cliente aleatorio
+    SELECT id_cliente
+    INTO v_cliente
+    FROM clientes
+    ORDER BY random()
+    LIMIT 1;
+
+    -- Nº de servicios (1..3)
+    v_nserv := 1 + floor(random()*3)::int;
+
+    
+    SELECT array_agg(id_servicio ORDER BY random())
+    INTO v_servicios
+    FROM (
+      SELECT id_servicio
+      FROM servicios
+      ORDER BY random()
+      LIMIT v_nserv
+    ) s;
+
+    
+    SELECT array_agg(
+             (SELECT id_peluquera
+              FROM peluqueras
+              WHERE lower(estado) IN ('disponible','descansando')
+              ORDER BY random()
+              LIMIT 1)
+            ORDER BY u.ord)
+    INTO v_peluqueras
+    FROM unnest(v_servicios) WITH ORDINALITY AS u(id_servicio, ord);
+
+    
+    SELECT array_agg(
+             GREATEST(
+               1,
+               round(s.duracion_media * (0.9 + random()*0.4))::int
+             )
+             ORDER BY u.ord)
+    INTO v_duraciones
+    FROM unnest(v_servicios) WITH ORDINALITY AS u(id_servicio, ord)
+    JOIN servicios s ON s.id_servicio = u.id_servicio;
+
+    
+    v_metodo := (ARRAY['efectivo','tarjeta','bizum'])[1 + floor(random()*3)::int];
+
+    
+    v_fecha := now()
+               - (floor(random()*90) || ' days')::interval
+               - (floor(random()*86400) || ' seconds')::interval;
+
+    
+    CALL registrar_atencion(
+      p_id_cliente    := v_cliente,
+      p_servicios     := v_servicios,
+      p_peluqueras    := v_peluqueras,
+      p_duraciones    := v_duraciones,
+      p_metodo_pago   := v_metodo,
+      p_fecha_factura := v_fecha
+    );
+  END LOOP;
+END
+$$;
+

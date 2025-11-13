@@ -1,0 +1,25 @@
+-- ÍNDICES 
+
+CREATE INDEX idx_atenciones_id_cliente
+ON atenciones (id_cliente);
+
+CREATE INDEX idx_detalles_id_atencion
+ON detalles (id_atencion);
+
+CREATE INDEX idx_detalles_id_peluquera
+ON detalles (id_peluquera);
+
+CREATE INDEX idx_detalles_id_servicio
+ON detalles (id_servicio);
+
+CREATE INDEX idx_facturas_fecha_hora
+ON facturas (fecha_hora);
+
+CREATE INDEX idx_clientes_tipo
+ON clientes (tipo);
+
+CREATE INDEX idx_peluqueras_estado
+ON peluqueras (estado);
+
+CREATE INDEX idx_productos_id_proveedor
+ON productos (id_proveedor);

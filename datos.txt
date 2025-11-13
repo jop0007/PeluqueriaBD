@@ -1,0 +1,284 @@
+--Clientes
+insert into clientes(nombre, apellidos, tipo) values
+('Victor', 'Erice', 'normal'),
+('Carla', 'Simon', 'normal'),
+('Martin', 'Scorsese', 'normal'),
+('David', 'Lynch', 'normal'),
+('Sean', 'Baker', 'vip'),
+('Richard', 'Linklater', 'normal'),
+('Sofia', 'Coppola', 'normal'),
+('Charlotte', 'Welles', 'normal'),
+('Lynne', 'Ramsay', 'normal'),
+('Julia', 'Ducournau', 'vip'),
+('Celine', 'Song', 'normal'),
+('Jose', 'Martinez', 'normal'),
+('Greta', 'Gerwig', 'normal'),
+('Emma', 'Stone', 'normal'),
+('Jesse', 'Pleamons', 'vip'),
+('Vince', 'Gilligan', 'normal'),
+('David', 'Simons', 'normal'),
+('Jessica', 'Chastain', 'normal'),
+('Alfonso', 'Cuaron', 'normal'),
+('Chase', 'Infinity', 'vip');
+
+--PELUQUERAS
+INSERT INTO peluqueras (nombre, apellidos, anos_experiencia, especialidad, estado) VALUES
+('Lucía',   'Santos',    5, 'corte',        'disponible'),
+('María',   'Gómez',     7, 'tinte',        'disponible'),
+('Paula',   'Ruiz',      3, 'peinado',      'de baja'),
+('Sofía',   'López',    10, 'mechas',       'disponible'),
+('Andrea',  'Iglesias',  2, 'mascarilla',   'de baja');
+
+--SERVICIOS
+INSERT INTO servicios (nombre, precio, duracion_media) VALUES
+('lavado',        5.00,  15),
+('ondas',        15.00,  30),
+('corte',        15.00,  25),
+('tinte',        25.00,  45),
+('mechas',       25.00,  90),
+('peinado',      15.00,  20),
+('alisado',      20.00, 120),
+('keratina',     30.00, 120),
+('mascarilla',   12.00,  15),
+('decoloracion', 25.00, 120);
+
+--PROVEEDORES
+INSERT INTO proveedores (nombre, telefono) VALUES
+('BellaPiel', '600123456'),
+('Luna',	  '601234567'),
+('Vega',	  '602345678'),
+('Natural',   '603456789'),
+('Total',     '604567890'),
+('Rivera',    '605678901'),
+('Moderna',   '606789012'),
+('Alba',      '607890123'),
+('Marfil',    '608901234'),
+('Olivias',   '609012345'),
+('ProCare',   '610123456'),
+('Bellezza',  '611234567'),
+('Glamour',   '612345678'),
+('Capilux',   '613456789'),
+('El Sol',    '614567890');
+
+--PRODUCTOS
+INSERT INTO productos (nombre, stock, stock_max, unidad, id_proveedor) VALUES
+('Champu',              8000, 10000, 'ml',     (SELECT id_proveedor FROM proveedores WHERE nombre='BellaPiel')),
+('Acondicionador',             7500, 10000, 'ml',     (SELECT id_proveedor FROM proveedores WHERE nombre='Luna')),
+('Tinte castaño',    9000, 10000, 'unidad', (SELECT id_proveedor FROM proveedores WHERE nombre='Vega')),
+('Tinte rubio',      8500, 10000, 'unidad', (SELECT id_proveedor FROM proveedores WHERE nombre='Natural')),
+('Oxigenada 20 vol',           8500, 12000, 'ml',     (SELECT id_proveedor FROM proveedores WHERE nombre='Total')),
+('Oxigenada 30 vol',           9500, 12000, 'ml',     (SELECT id_proveedor FROM proveedores WHERE nombre='Rivera')),
+('Decolorante en polvo',       7500, 10000, 'gr',      (SELECT id_proveedor FROM proveedores WHERE nombre='Moderna')),
+('Matizador violeta',          6000,  8000, 'ml',     (SELECT id_proveedor FROM proveedores WHERE nombre='Alba')),
+('Mascarilla',       9000, 10000, 'ml',     (SELECT id_proveedor FROM proveedores WHERE nombre='Marfil')),
+('Tratamiento keratina',       7500,  8000, 'ml',     (SELECT id_proveedor FROM proveedores WHERE nombre='Olivias')),
+('Tratamiento alisado',        6600,  7000, 'ml',     (SELECT id_proveedor FROM proveedores WHERE nombre='ProCare')),
+('Protector térmico',          7800, 10000, 'ml',     (SELECT id_proveedor FROM proveedores WHERE nombre='Bellezza')),
+('Espuma',            7600, 10000, 'ml',     (SELECT id_proveedor FROM proveedores WHERE nombre='Glamour')),
+('Laca',                8600, 10000, 'ml',     (SELECT id_proveedor FROM proveedores WHERE nombre='Capilux')),
+('Aceite de argán',            6200,  8000, 'ml',     (SELECT id_proveedor FROM proveedores WHERE nombre='El Sol')),
+('Sérum puntas',               6200,  8000, 'ml',     (SELECT id_proveedor FROM proveedores WHERE nombre='BellaPiel')),
+('Ampollas nutritivas',        5500,  6000, 'unidad', (SELECT id_proveedor FROM proveedores WHERE nombre='Luna')),
+('Papel aluminio mechas',      10000, 15000, 'unidad', (SELECT id_proveedor FROM proveedores WHERE nombre='Vega')),
+('Guantes desechables',        15000, 20000, 'unidad', (SELECT id_proveedor FROM proveedores WHERE nombre='Natural')),
+('Peine térmico',              2200,  3000, 'unidad', (SELECT id_proveedor FROM proveedores WHERE nombre='Total')),
+('Toalla desechable',          10000, 15000, 'unidad', (SELECT id_proveedor FROM proveedores WHERE nombre='Rivera')),
+('Champu matizador azul',      7500,  9000, 'ml',     (SELECT id_proveedor FROM proveedores WHERE nombre='Moderna')),
+('Crema alisadora fuerte',     5400,  6000, 'ml',     (SELECT id_proveedor FROM proveedores WHERE nombre='Alba')),
+('Neutralizante post-alisado', 5400,  6000, 'ml',     (SELECT id_proveedor FROM proveedores WHERE nombre='Marfil'));
+
+--PRODUCTOS_SERVICIOS
+-- =============== LAVADO ===============
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 10
+FROM servicios s, productos p
+WHERE s.nombre='lavado' AND p.nombre='Champu';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 5
+FROM servicios s, productos p
+WHERE s.nombre='lavado' AND p.nombre='Acondicionador';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 1
+FROM servicios s, productos p
+WHERE s.nombre='lavado' AND p.nombre='Toalla desechable';
+
+-- =============== ONDAS ===============
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 30
+FROM servicios s, productos p
+WHERE s.nombre='ondas' AND p.nombre='Espuma';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 10
+FROM servicios s, productos p
+WHERE s.nombre='ondas' AND p.nombre='Laca';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 5
+FROM servicios s, productos p
+WHERE s.nombre='ondas' AND p.nombre='Protector térmico';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 1
+FROM servicios s, productos p
+WHERE s.nombre='ondas' AND p.nombre='Peine térmico';
+
+-- =============== CORTE ===============
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 2
+FROM servicios s, productos p
+WHERE s.nombre='corte' AND p.nombre='Sérum puntas';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 1
+FROM servicios s, productos p
+WHERE s.nombre='corte' AND p.nombre='Aceite de argán';
+
+-- =============== TINTE ===============
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 1
+FROM servicios s, productos p
+WHERE s.nombre='tinte' AND p.nombre='Tinte castaño';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 60
+FROM servicios s, productos p
+WHERE s.nombre='tinte' AND p.nombre='Oxigenada 20 vol';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 1
+FROM servicios s, productos p
+WHERE s.nombre='tinte' AND p.nombre='Guantes desechables';
+
+-- =============== MECHAS ===============
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 1
+FROM servicios s, productos p
+WHERE s.nombre='mechas' AND p.nombre='Tinte rubio';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 30
+FROM servicios s, productos p
+WHERE s.nombre='mechas' AND p.nombre='Decolorante en polvo';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 90
+FROM servicios s, productos p
+WHERE s.nombre='mechas' AND p.nombre='Oxigenada 30 vol';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 10
+FROM servicios s, productos p
+WHERE s.nombre='mechas' AND p.nombre='Papel aluminio mechas';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 1
+FROM servicios s, productos p
+WHERE s.nombre='mechas' AND p.nombre='Guantes desechables';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 10
+FROM servicios s, productos p
+WHERE s.nombre='mechas' AND p.nombre='Champu matizador azul';
+
+-- =============== PEINADO ===============
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 20
+FROM servicios s, productos p
+WHERE s.nombre='peinado' AND p.nombre='Espuma';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 10
+FROM servicios s, productos p
+WHERE s.nombre='peinado' AND p.nombre='Laca';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 5
+FROM servicios s, productos p
+WHERE s.nombre='peinado' AND p.nombre='Protector térmico';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 1
+FROM servicios s, productos p
+WHERE s.nombre='peinado' AND p.nombre='Aceite de argán';
+
+-- =============== ALISADO ===============
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 100
+FROM servicios s, productos p
+WHERE s.nombre='alisado' AND p.nombre='Tratamiento alisado';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 50
+FROM servicios s, productos p
+WHERE s.nombre='alisado' AND p.nombre='Crema alisadora fuerte';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 50
+FROM servicios s, productos p
+WHERE s.nombre='alisado' AND p.nombre='Neutralizante post-alisado';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 5
+FROM servicios s, productos p
+WHERE s.nombre='alisado' AND p.nombre='Protector térmico';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 10
+FROM servicios s, productos p
+WHERE s.nombre='alisado' AND p.nombre='Champu';
+
+-- =============== KERATINA ===============
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 80
+FROM servicios s, productos p
+WHERE s.nombre='keratina' AND p.nombre='Tratamiento keratina';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 10
+FROM servicios s, productos p
+WHERE s.nombre='keratina' AND p.nombre='Champu';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 15
+FROM servicios s, productos p
+WHERE s.nombre='keratina' AND p.nombre='Mascarilla';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 5
+FROM servicios s, productos p
+WHERE s.nombre='keratina' AND p.nombre='Protector térmico';
+
+-- =============== MASCARILLA ===============
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 30
+FROM servicios s, productos p
+WHERE s.nombre='mascarilla' AND p.nombre='Mascarilla';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 10
+FROM servicios s, productos p
+WHERE s.nombre='mascarilla' AND p.nombre='Champu';
+
+-- =============== DECOLORACION ===============
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 40
+FROM servicios s, productos p
+WHERE s.nombre='decoloracion' AND p.nombre='Decolorante en polvo';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 120
+FROM servicios s, productos p
+WHERE s.nombre='decoloracion' AND p.nombre='Oxigenada 30 vol';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 10
+FROM servicios s, productos p
+WHERE s.nombre='decoloracion' AND p.nombre='Matizador violeta';
+
+INSERT INTO servicios_productos (id_servicio, id_producto, cantidad)
+SELECT s.id_servicio, p.id_producto, 1
+FROM servicios s, productos p
+WHERE s.nombre='decoloracion' AND p.nombre='Guantes desechables';

@@ -1,0 +1,136 @@
+CREATE OR REPLACE PROCEDURE registrar_atencion(
+  p_id_cliente     integer,
+  p_servicios      integer[],      
+  p_peluqueras     integer[],      
+  p_duraciones     integer[] DEFAULT NULL,  
+  p_metodo_pago    text DEFAULT 'efectivo', 
+  p_fecha_factura  timestamp DEFAULT now()
+)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  v_id_atencion integer;
+  v_total       numeric(10,2);
+  v_pos         integer;
+  v_id_peluq    integer;
+  v_necesita    record;
+BEGIN
+ 
+  IF p_id_cliente IS NULL OR p_servicios IS NULL OR array_length(p_servicios,1) IS NULL THEN
+    RAISE EXCEPTION 'cliente y al menos un servicio son obligatorios';
+  END IF;
+
+  IF p_peluqueras IS NULL OR array_length(p_peluqueras,1) <> array_length(p_servicios,1) THEN
+    RAISE EXCEPTION 'p_peluqueras es obligatorio y debe tener la misma longitud que p_servicios';
+  END IF;
+
+  -- prohibimos NULLs dentro del array de peluqueras
+  IF EXISTS (SELECT 1 FROM unnest(p_peluqueras) x WHERE x IS NULL) THEN
+    RAISE EXCEPTION 'p_peluqueras no puede contener valores NULL';
+  END IF;
+
+  IF p_duraciones IS NOT NULL AND array_length(p_duraciones,1) <> array_length(p_servicios,1) THEN
+    RAISE EXCEPTION 'p_duraciones debe tener la misma longitud que p_servicios (o ser NULL)';
+  END IF;
+
+  IF lower(p_metodo_pago) NOT IN ('efectivo','tarjeta','bizum') THEN
+    RAISE EXCEPTION 'método de pago inválido: %', p_metodo_pago;
+  END IF;
+
+  --  Crear atención 
+  INSERT INTO atenciones (precio_total, id_cliente)
+  VALUES (0, p_id_cliente)
+  RETURNING id_atencion INTO v_id_atencion;
+
+  --  Detalles  FOR v_pos IN 1..array_length(p_servicios,1) LOOP
+    v_id_peluq := p_peluqueras[v_pos];
+
+    PERFORM 1
+    FROM peluqueras
+    WHERE id_peluquera = v_id_peluq
+      AND lower(estado) IN ('disponible','descansando');
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'peluquera % inexistente o no disponible/descansando', v_id_peluq;
+    END IF;
+
+    INSERT INTO detalles (id_peluquera, id_servicio, id_atencion, duracion)
+    SELECT
+      v_id_peluq,
+      s.id_servicio,
+      v_id_atencion,
+      GREATEST(1,
+        COALESCE(
+          CASE WHEN p_duraciones IS NOT NULL THEN p_duraciones[v_pos] END,
+          s.duracion_media
+        )
+      )::int
+    FROM servicios s
+    WHERE s.id_servicio = p_servicios[v_pos];
+
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'servicio % inexistente', p_servicios[v_pos];
+    END IF;
+  END LOOP;
+
+  --Productos
+  FOR v_necesita IN
+    WITH req AS (
+      SELECT sp.id_producto, SUM(sp.cantidad)::integer AS cant_total
+      FROM detalles d
+      JOIN servicios_productos sp ON sp.id_servicio = d.id_servicio
+      WHERE d.id_atencion = v_id_atencion
+      GROUP BY sp.id_producto
+    )
+    SELECT p.id_producto, p.stock, r.cant_total
+    FROM req r
+    JOIN productos p ON p.id_producto = r.id_producto
+    FOR UPDATE
+  LOOP
+    IF v_necesita.stock < v_necesita.cant_total THEN
+      RAISE EXCEPTION 'stock insuficiente: producto % (stock %, requiere %)',
+        v_necesita.id_producto, v_necesita.stock, v_necesita.cant_total;
+    END IF;
+  END LOOP;
+
+  --  stock 
+  WITH req AS (
+    SELECT sp.id_producto, SUM(sp.cantidad)::integer AS cant_total
+    FROM detalles d
+    JOIN servicios_productos sp ON sp.id_servicio = d.id_servicio
+    WHERE d.id_atencion = v_id_atencion
+    GROUP BY sp.id_producto
+  )
+  UPDATE productos p
+  SET stock = p.stock - r.cant_total
+  FROM req r
+  WHERE p.id_producto = r.id_producto;
+
+  --  Calcular total 
+  SELECT COALESCE(SUM(s.precio),0)::numeric(10,2)
+  INTO v_total
+  FROM detalles d
+  JOIN servicios s ON s.id_servicio = d.id_servicio
+  WHERE d.id_atencion = v_id_atencion;
+
+  INSERT INTO facturas (fecha_hora, importe_total, metodo_pago, id_atencion)
+  VALUES (p_fecha_factura, v_total, lower(p_metodo_pago), v_id_atencion);
+
+  --  Derivados 
+  UPDATE atenciones
+  SET precio_total = v_total
+  WHERE id_atencion = v_id_atencion;
+
+  UPDATE clientes c
+SET num_visitas = COALESCE(c.num_visitas,0) + 1,
+    fecha_alta  = CASE
+                    WHEN c.fecha_alta IS NULL
+                      OR DATE(p_fecha_factura) < c.fecha_alta
+                    THEN DATE(p_fecha_factura)
+                    ELSE c.fecha_alta
+                  END
+WHERE c.id_cliente = p_id_cliente;
+
+EXCEPTION
+  WHEN OTHERS THEN
+    RAISE; END;
+$$;

@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+CAUTION: Do not modify this file unless you know what you are doing.
+ Unexpected results may occur if the code is changed deliberately.
+-->
+<dbmodel pgmodeler-ver="0.9.4" use-changelog="false" last-position="6,0" last-zoom="1.1" max-obj-count="9"
+	 default-schema="public" default-owner="postgres"
+	 layers="Default layer"
+	 active-layers="0"
+	 layer-name-colors="#000000"
+	 layer-rect-colors="#b4b4b4"
+	 show-layer-names="false" show-layer-rects="false">
+<database name="new_database" is-template="false" allow-conns="true">
+</database>
+
+<schema name="public" layers="0" fill-color="#e1e1e1" sql-disabled="true">
+</schema>
+
+<table name="Clientes" layers="0" collapse-mode="2" max-obj-count="7" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="120" y="80"/>
+	<column name="id_cliente" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="nombre">
+		<type name="text" length="0"/>
+	</column>
+	<column name="apellidos">
+		<type name="text" length="0"/>
+	</column>
+	<column name="tipo">
+		<type name="text" length="0"/>
+	</column>
+	<column name="num_visitas">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="fecha_alta">
+		<type name="date" length="0"/>
+	</column>
+	<constraint name="Clientes_pk" type="pk-constr" table="public.&quot;Clientes&quot;">
+		<columns names="id_cliente" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="Peluqueras" layers="0" collapse-mode="2" max-obj-count="7" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="100" y="540"/>
+	<column name="id_peluquera" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="nombre">
+		<type name="text" length="0"/>
+	</column>
+	<column name="apellidos">
+		<type name="text" length="0"/>
+	</column>
+	<column name="anos_experiencia">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="especialidad">
+		<type name="text" length="0"/>
+	</column>
+	<column name="estado">
+		<type name="text" length="0"/>
+	</column>
+	<constraint name="Peluqueras_pk" type="pk-constr" table="public.&quot;Peluqueras&quot;">
+		<columns names="id_peluquera" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="Servicios" layers="0" collapse-mode="2" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="320" y="900"/>
+	<column name="id_servicio" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="nombre">
+		<type name="text" length="0"/>
+	</column>
+	<column name="precio">
+		<type name="float" length="10" precision="2"/>
+	</column>
+	<column name="duracion_media">
+		<type name="integer" length="0"/>
+	</column>
+	<constraint name="Servicios_pk" type="pk-constr" table="public.&quot;Servicios&quot;">
+		<columns names="id_servicio" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="Productos" layers="0" collapse-mode="2" max-obj-count="6" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1180" y="900"/>
+	<column name="id_producto" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="nombre">
+		<type name="text" length="0"/>
+	</column>
+	<column name="stock">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="stock_max">
+		<type name="integer" length="0"/>
+	</column>
+	<constraint name="Productos_pk" type="pk-constr" table="public.&quot;Productos&quot;">
+		<columns names="id_producto" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="Facturas" layers="0" collapse-mode="2" max-obj-count="6" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1560" y="100"/>
+	<column name="id_factura" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="fecha_hora">
+		<type name="timestamp" length="0"/>
+	</column>
+	<column name="importe">
+		<type name="float" length="10" precision="2"/>
+	</column>
+	<column name="metodo_pago">
+		<type name="text" length="0"/>
+	</column>
+	<constraint name="Facturas_pk" type="pk-constr" table="public.&quot;Facturas&quot;">
+		<columns names="id_factura" ref-type="src-columns"/>
+	</constraint>
+
+	<customidxs object-type="column">
+		<object name="id_atencion_Atenciones" index="4"/>
+	</customidxs>
+
+	<customidxs object-type="constraint">
+		<object name="Atenciones_fk" index="1"/>
+		<object name="Facturas_uq" index="2"/>
+	</customidxs>
+</table>
+
+<table name="Proveedores" layers="0" collapse-mode="2" max-obj-count="3" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1520" y="500"/>
+	<column name="id_proveedor" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="nombre">
+		<type name="text" length="0"/>
+	</column>
+	<column name="telefono">
+		<type name="varchar" length="15"/>
+	</column>
+	<constraint name="Proveedores_pk" type="pk-constr" table="public.&quot;Proveedores&quot;">
+		<columns names="id_proveedor" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="Atenciones" layers="0" collapse-mode="2" max-obj-count="3" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="860" y="60"/>
+	<column name="id_atencion" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="precio_total">
+		<type name="float" length="0"/>
+	</column>
+	<constraint name="Atenciones_pk" type="pk-constr" table="public.&quot;Atenciones&quot;">
+		<columns names="id_atencion" ref-type="src-columns"/>
+	</constraint>
+
+	<customidxs object-type="column">
+		<object name="id_cliente_Clientes" index="2"/>
+	</customidxs>
+
+	<customidxs object-type="constraint">
+		<object name="Clientes_fk" index="1"/>
+	</customidxs>
+</table>
+
+<table name="Detalles" layers="0" collapse-mode="2" max-obj-count="6" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="920" y="460"/>
+	<column name="id_detalle" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="duracion">
+		<type name="integer" length="0"/>
+	</column>
+	<constraint name="Detalles_pk" type="pk-constr" table="public.&quot;Detalles&quot;">
+		<columns names="id_detalle" ref-type="src-columns"/>
+	</constraint>
+
+	<customidxs object-type="column">
+		<object name="id_atencion_Atenciones" index="3"/>
+		<object name="id_peluquera_Peluqueras" index="1"/>
+		<object name="id_servicio_Servicios" index="2"/>
+	</customidxs>
+
+	<customidxs object-type="constraint">
+		<object name="Atenciones_fk" index="3"/>
+		<object name="Peluqueras_fk" index="1"/>
+		<object name="Servicios_fk" index="2"/>
+	</customidxs>
+</table>
+
+<relationship name="many_Servicios_has_many_Productos" type="relnn" layers="0"
+	 src-col-pattern="{sc}_{st}" dst-col-pattern="{sc}_{dt}"
+	 pk-pattern="{gt}_pk" uq-pattern="{gt}_uq"
+	 src-fk-pattern="{st}_fk" dst-fk-pattern="{dt}_fk"
+	 pk-col-pattern="id"
+	 custom-color="#00aa00"
+	 src-table="public.&quot;Servicios&quot;"
+	 dst-table="public.&quot;Productos&quot;"
+	 src-required="false" dst-required="false"
+	 table-name="Servicios_Productos">
+	<column name="cantidad">
+		<type name="float" length="0"/>
+	</column>
+</relationship>
+
+<relationship name="Facturas_has_one_Atenciones" type="rel11" layers="0"
+	 src-col-pattern="{sc}_{st}"
+	 pk-pattern="{dt}_pk" uq-pattern="{dt}_uq"
+	 src-fk-pattern="{st}_fk"
+	 custom-color="#00aa00"
+	 src-table="public.&quot;Atenciones&quot;"
+	 dst-table="public.&quot;Facturas&quot;"
+	 src-required="true" dst-required="false"/>
+
+<relationship name="Proveedores_has_many_Productos" type="rel1n" layers="0"
+	 src-col-pattern="{sc}_{st}"
+	 pk-pattern="{dt}_pk" uq-pattern="{dt}_uq"
+	 src-fk-pattern="{st}_fk"
+	 custom-color="#00aa00"
+	 src-table="public.&quot;Proveedores&quot;"
+	 dst-table="public.&quot;Productos&quot;"
+	 src-required="true" dst-required="false"/>
+
+<relationship name="Peluqueras_has_many_Detalles" type="rel1n" layers="0"
+	 src-col-pattern="{sc}_{st}"
+	 pk-pattern="{dt}_pk" uq-pattern="{dt}_uq"
+	 src-fk-pattern="{st}_fk"
+	 custom-color="#0b9236"
+	 src-table="public.&quot;Peluqueras&quot;"
+	 dst-table="public.&quot;Detalles&quot;"
+	 src-required="true" dst-required="false"/>
+
+<relationship name="Servicios_has_many_Detalles" type="rel1n" layers="0"
+	 src-col-pattern="{sc}_{st}"
+	 pk-pattern="{dt}_pk" uq-pattern="{dt}_uq"
+	 src-fk-pattern="{st}_fk"
+	 custom-color="#00aa00"
+	 src-table="public.&quot;Servicios&quot;"
+	 dst-table="public.&quot;Detalles&quot;"
+	 src-required="true" dst-required="false"/>
+
+<relationship name="Atenciones_has_many_Detalles" type="rel1n" layers="0"
+	 src-col-pattern="{sc}_{st}"
+	 pk-pattern="{dt}_pk" uq-pattern="{dt}_uq"
+	 src-fk-pattern="{st}_fk"
+	 custom-color="#00aa00"
+	 src-table="public.&quot;Atenciones&quot;"
+	 dst-table="public.&quot;Detalles&quot;"
+	 src-required="true" dst-required="false"/>
+
+<relationship name="Clientes_has_many_Atenciones" type="rel1n" layers="0"
+	 src-col-pattern="{sc}_{st}"
+	 pk-pattern="{dt}_pk" uq-pattern="{dt}_uq"
+	 src-fk-pattern="{st}_fk"
+	 custom-color="#00aa00"
+	 src-table="public.&quot;Clientes&quot;"
+	 dst-table="public.&quot;Atenciones&quot;"
+	 src-required="true" dst-required="false"/>
+
+</dbmodel>

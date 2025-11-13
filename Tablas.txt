@@ -1,0 +1,125 @@
+--TABLAS
+--Clientes
+CREATE TABLE clientes (
+  id_cliente serial NOT NULL,
+  nombre text not null,
+  apellidos text,
+  tipo text not null,
+  num_visitas integer default 0,
+  fecha_alta date,
+  PRIMARY KEY (id_cliente),
+  CHECK (lower(tipo) IN ('normal','vip')),
+  CHECK (num_visitas >= 0)
+);
+
+--Peluqueras
+CREATE TABLE peluqueras (
+  id_peluquera serial NOT NULL,
+  nombre text not null,
+  apellidos text,
+  anos_experiencia integer,
+  especialidad text,
+  estado text not null,
+  PRIMARY KEY (id_peluquera),
+  CHECK (lower(estado) IN ('disponible','descansando','de baja')),
+  CHECK (lower(especialidad) IN (
+  	'lavado','ondas','corte',
+	'tinte', 'mechas', 'peinado',
+	'alisado','keratina','mascarilla',
+	'decoloracion')
+  ),
+  CHECK (anos_experiencia >= 0)
+);
+
+--Servicios
+CREATE TABLE servicios (
+  id_servicio serial NOT NULL,
+  nombre text,
+  precio numeric(10,2) not null,
+  duracion_media integer not null,
+  PRIMARY KEY (id_servicio),
+  CHECK (precio >= 0),
+  CHECK (duracion_media > 0),
+  CHECK (lower(nombre) IN (
+  	'lavado','ondas','corte',
+	'tinte', 'mechas', 'peinado',
+	'alisado','keratina','mascarilla',
+	'decoloracion'))
+);
+
+--Proveedores
+CREATE TABLE proveedores (
+  id_proveedor serial NOT NULL,
+  nombre text not null,
+  telefono varchar(15),
+  PRIMARY KEY (id_proveedor)
+);
+
+--Productos 
+CREATE TABLE productos (
+  id_producto serial NOT NULL,
+  nombre text not null,
+  stock integer not null,
+  stock_max integer not null,
+  unidad text not null,
+  id_proveedor integer NOT NULL,
+  PRIMARY KEY (id_producto),
+  FOREIGN KEY (id_proveedor) REFERENCES proveedores(id_proveedor)
+  ON DELETE RESTRICT ON UPDATE CASCADE,
+  CHECK (stock >= 0 AND stock_max >= 0 AND stock <= stock_max),
+  check (lower(unidad) in ('ml', 'gr', 'unidad'))
+);
+
+--Atenciones 
+CREATE TABLE atenciones (
+  id_atencion serial NOT NULL,
+  precio_total numeric(10,2),
+  id_cliente integer NOT NULL,
+  PRIMARY KEY (id_atencion),
+  FOREIGN KEY (id_cliente) REFERENCES clientes(id_cliente)
+  ON DELETE RESTRICT ON UPDATE CASCADE,
+  CHECK (precio_total >= 0)
+);
+
+--Detalles 
+CREATE TABLE detalles (
+  id_detalle serial NOT NULL,
+  id_peluquera integer NOT NULL,
+  id_servicio integer NOT NULL,
+  id_atencion integer NOT NULL,
+  duracion integer not null,
+  PRIMARY KEY (id_detalle),
+  FOREIGN KEY (id_peluquera) REFERENCES peluqueras(id_peluquera)
+  ON DELETE RESTRICT ON UPDATE CASCADE,
+  FOREIGN KEY (id_servicio) REFERENCES servicios(id_servicio)
+  ON DELETE RESTRICT ON UPDATE CASCADE,
+  FOREIGN KEY (id_atencion) REFERENCES atenciones(id_atencion)
+  ON DELETE RESTRICT ON UPDATE CASCADE,
+  CHECK (duracion > 0)
+);
+
+--Facturas 
+CREATE TABLE facturas (
+  id_factura serial NOT NULL,
+  fecha_hora timestamp,
+  importe_total numeric(10,2),
+  metodo_pago text,
+  id_atencion integer NOT NULL unique,
+  PRIMARY KEY (id_factura),
+  FOREIGN KEY (id_atencion) REFERENCES atenciones(id_atencion)
+  ON DELETE RESTRICT ON UPDATE CASCADE,
+  CHECK (importe_total >= 0),
+  CHECK (lower(metodo_pago) IN ('efectivo','tarjeta','bizum'))
+);
+
+--Servicios_Productos 
+CREATE TABLE servicios_productos (
+  id_servicio integer NOT NULL,
+  id_producto integer NOT NULL,
+  cantidad integer not null,
+  PRIMARY KEY (id_servicio, id_producto),
+  FOREIGN KEY (id_servicio) REFERENCES servicios(id_servicio)
+  ON DELETE RESTRICT ON UPDATE CASCADE,
+  FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
+  ON DELETE RESTRICT ON UPDATE CASCADE
+);
