@@ -9,7 +9,7 @@ DECLARE
   v_metodo      text;
   v_fecha       timestamp;
 BEGIN
-  FOR i IN 1..50 LOOP
+  FOR i IN 1..100 LOOP
     -- Cliente aleatorio
     SELECT id_cliente
     INTO v_cliente
@@ -17,10 +17,10 @@ BEGIN
     ORDER BY random()
     LIMIT 1;
 
-    -- Nº de servicios (1..3)
-    v_nserv := 1 + floor(random()*3)::int;
+    -- Nº de servicios (1..4)
+    v_nserv := 1 + floor(random()*4)::int;
 
-    
+    -- Array de servicios aleatorios (distintos)
     SELECT array_agg(id_servicio ORDER BY random())
     INTO v_servicios
     FROM (

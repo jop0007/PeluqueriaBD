@@ -1,0 +1,332 @@
+-- 1. Top 3 peluqueras más activas en el último mes
+SELECT
+    p.id_peluquera,
+    p.nombre,
+    p.apellidos,
+    COUNT(DISTINCT a.id_cliente) AS clientes_atendidos
+FROM facturas f
+JOIN atenciones a ON a.id_atencion = f.id_atencion
+JOIN detalles d     ON d.id_atencion = a.id_atencion
+JOIN peluqueras p   ON p.id_peluquera = d.id_peluquera
+WHERE f.fecha_hora >= (CURRENT_DATE - INTERVAL '1 month')
+GROUP BY
+    p.id_peluquera,
+    p.nombre,
+    p.apellidos
+ORDER BY
+    clientes_atendidos DESC,
+    p.id_peluquera
+LIMIT 3;
+
+-- 2. Clientes más frecuentes en el último trimestre
+SELECT
+    c.id_cliente,
+    c.nombre,
+    c.apellidos,
+    COUNT(a.id_atencion) AS visitas_trimestre
+FROM facturas f
+JOIN atenciones a  ON a.id_atencion = f.id_atencion
+JOIN clientes c    ON c.id_cliente  = a.id_cliente
+WHERE f.fecha_hora >= (CURRENT_DATE - INTERVAL '3 months')
+GROUP BY
+    c.id_cliente, c.nombre, c.apellidos
+HAVING COUNT(a.id_atencion) > 5
+ORDER BY
+    visitas_trimestre DESC,
+    c.id_cliente;
+
+-- 3. Servicios más rentables: total de ingresos por tipo de servicio (TOP 3)
+SELECT
+    s.id_servicio,
+    s.nombre,
+    COUNT(d.id_detalle)  AS veces_realizado,
+    SUM(s.precio) AS ingresos_totales
+FROM detalles d
+JOIN servicios s ON s.id_servicio = d.id_servicio
+GROUP BY
+    s.id_servicio, s.nombre
+ORDER BY
+    ingresos_totales DESC,
+    s.id_servicio
+LIMIT 3;
+
+-- 4. Promedio de duración por peluquera
+SELECT
+    p.id_peluquera,
+    p.nombre,
+    p.apellidos,
+    AVG(d.duracion)::numeric(10,2) AS duracion_media_minutos
+FROM detalles d
+JOIN peluqueras p ON p.id_peluquera = d.id_peluquera
+GROUP BY
+    p.id_peluquera,
+    p.nombre,
+    p.apellidos
+ORDER BY
+    duracion_media_minutos DESC,
+    p.id_peluquera;
+
+-- 5. Stock crítico: productos con cantidad inferior al 10% de su stock máximo
+SELECT
+    p.id_producto,
+    p.nombre,
+    p.stock,
+    p.stock_max,
+    ROUND(100.0 * p.stock / NULLIF(p.stock_max, 0), 2) AS porcentaje_ocupacion
+FROM productos p
+WHERE p.stock < p.stock_max * 0.10
+ORDER BY
+    porcentaje_ocupacion ASC,
+    p.nombre;
+
+-- 6. Clientes VIP y gasto medio: gasto medio por visita de cada cliente VIP
+SELECT
+    c.id_cliente,
+    c.nombre,
+    c.apellidos,
+    COUNT(f.id_factura) AS num_visitas,
+    SUM(f.importe_total)::numeric(10,2) AS gasto_total,
+    AVG(f.importe_total)::numeric(10,2) AS gasto_medio
+FROM clientes c
+JOIN atenciones a ON a.id_cliente  = c.id_cliente
+JOIN facturas   f ON f.id_atencion = a.id_atencion
+WHERE lower(c.tipo) = 'vip'
+GROUP BY
+    c.id_cliente, c.nombre, c.apellidos
+ORDER BY
+    gasto_medio DESC,
+    c.id_cliente;
+
+-- 7. Ingresos por día de la semana (todo el histórico)
+SELECT
+    EXTRACT(DOW FROM f.fecha_hora)AS dia_semana_num,  
+    TRIM(TO_CHAR(f.fecha_hora, 'TMDay')) AS dia_semana_nombre,
+    SUM(f.importe_total)::numeric(10,2) AS ingresos_totales
+FROM facturas f
+GROUP BY
+    dia_semana_num,
+    dia_semana_nombre
+ORDER BY
+    dia_semana_num;
+
+-- 8. Servicios combinados: clientes que se han hecho CORTE y TINTE en la misma visita
+SELECT
+    c.id_cliente,
+    c.nombre,
+    c.apellidos,
+    a.id_atencion
+FROM clientes   c
+JOIN atenciones a ON a.id_cliente  = c.id_cliente
+JOIN detalles   d ON d.id_atencion = a.id_atencion
+JOIN servicios  s ON s.id_servicio = d.id_servicio
+WHERE LOWER(s.nombre) IN ('corte', 'tinte')
+GROUP BY
+    c.id_cliente,
+    c.nombre,
+    c.apellidos,
+    a.id_atencion
+HAVING COUNT(DISTINCT LOWER(s.nombre)) = 2  
+ORDER BY
+    c.id_cliente,
+    a.id_atencion;
+
+-- 9. Ranking de productividad: vista con nº servicios, total facturado y posición
+CREATE OR REPLACE VIEW vista_ranking_productividad AS
+WITH servicios_por_detalle AS (
+        SELECT
+        d.id_detalle,
+        d.id_peluquera,
+        d.id_atencion,
+        1.0 / COUNT(*) OVER (PARTITION BY d.id_atencion) AS proporcion_atencion
+    FROM detalles d
+),
+facturacion_peluquera AS (
+    SELECT
+        p.id_peluquera,
+        p.nombre,
+        p.apellidos,
+        COUNT(d.id_detalle)   AS num_servicios,
+        SUM(f.importe_total * d.proporcion_atencion)::numeric(10,2) AS total_facturado
+    FROM servicios_por_detalle d
+    JOIN atenciones a ON a.id_atencion = d.id_atencion
+    JOIN facturas   f ON f.id_atencion = a.id_atencion
+    JOIN peluqueras p ON p.id_peluquera = d.id_peluquera
+    GROUP BY
+        p.id_peluquera,
+        p.nombre,
+        p.apellidos
+)
+SELECT
+    id_peluquera,
+    nombre,
+    apellidos,
+    num_servicios,
+    total_facturado,
+    RANK() OVER (ORDER BY total_facturado DESC) AS posicion_ranking
+FROM facturacion_peluquera;
+--CONSULTA
+SELECT *
+FROM vista_ranking_productividad
+ORDER BY posicion_ranking;
+
+-- 10. Duración total de la jornada:
+
+WITH dia_jornada AS (
+    SELECT
+        DATE(f.fecha_hora) AS fecha_jornada
+    FROM facturas f
+    GROUP BY
+        DATE(f.fecha_hora)
+    ORDER BY
+        COUNT(*) DESC,          
+        DATE(f.fecha_hora)      
+    LIMIT 1
+)
+SELECT
+    p.id_peluquera,
+    p.nombre,
+    p.apellidos,
+    SUM(d.duracion)::integer AS minutos_totales,
+    (SUM(d.duracion) / 60.0)::numeric(10,2) AS horas_totales,
+    dj.fecha_jornada   AS fecha_jornada
+FROM peluqueras p
+JOIN detalles   d  ON d.id_peluquera = p.id_peluquera
+JOIN atenciones a  ON a.id_atencion  = d.id_atencion
+JOIN facturas   f  ON f.id_atencion  = a.id_atencion
+JOIN dia_jornada dj
+     ON DATE(f.fecha_hora) = dj.fecha_jornada
+GROUP BY
+    p.id_peluquera,
+    p.nombre,
+    p.apellidos,
+    dj.fecha_jornada
+ORDER BY
+    minutos_totales DESC,
+    p.id_peluquera;
+
+-- 11. Clientes inactivos: clientes que no han acudido en los últimos 6 meses
+SELECT
+    c.id_cliente,
+    c.nombre,
+    c.apellidos,
+    MAX(f.fecha_hora) AS ultima_visita
+FROM clientes c
+LEFT JOIN atenciones a ON a.id_cliente  = c.id_cliente
+LEFT JOIN facturas   f ON f.id_atencion = a.id_atencion
+GROUP BY
+    c.id_cliente,
+    c.nombre,
+    c.apellidos
+HAVING
+    MAX(f.fecha_hora) IS NULL
+    OR MAX(f.fecha_hora) < now() - INTERVAL '6 months'
+ORDER BY
+    ultima_visita NULLS FIRST,
+    c.id_cliente;
+
+-- 12. Descuento automático:
+
+SELECT
+    c.id_cliente,
+    c.nombre,
+    c.apellidos,
+    SUM(f.importe_total)::numeric(10,2) AS gasto_mes,
+    (SUM(f.importe_total) * 0.10)::numeric(10,2) AS descuento_10_por_ciento
+FROM clientes   c
+JOIN atenciones a ON a.id_cliente  = c.id_cliente
+JOIN facturas   f ON f.id_atencion = a.id_atencion
+WHERE
+    DATE_TRUNC('month', f.fecha_hora) = DATE_TRUNC('month', CURRENT_DATE)
+GROUP BY
+    c.id_cliente,
+    c.nombre,
+    c.apellidos
+HAVING
+    SUM(f.importe_total) > 100
+ORDER BY
+    gasto_mes DESC,
+    c.id_cliente;
+
+-- 13. Uso de productos en los últimos 30 días
+SELECT
+    p.id_producto,
+    p.nombre,
+    SUM(sp.cantidad)::integer AS unidades_usadas_30dias
+FROM facturas           f
+JOIN atenciones a  ON a.id_atencion = f.id_atencion
+JOIN detalles   d  ON d.id_atencion = a.id_atencion
+JOIN servicios_productos sp ON sp.id_servicio = d.id_servicio
+JOIN productos          p  ON p.id_producto   = sp.id_producto
+WHERE
+    f.fecha_hora >= NOW() - INTERVAL '30 days'
+GROUP BY
+    p.id_producto,
+    p.nombre
+ORDER BY
+    unidades_usadas_30dias DESC,
+    p.id_producto;
+
+-- 14. Ingresos por método de pago:
+SELECT
+    LOWER(f.metodo_pago) AS metodo_pago,
+    COUNT(f.id_factura)  AS num_facturas,
+    SUM(f.importe_total)::numeric(10,2)  AS ingresos_totales
+FROM facturas f
+GROUP BY
+    LOWER(f.metodo_pago)
+ORDER BY
+    metodo_pago;
+
+-- 15. Servicios más largos:
+WITH duracion_servicio AS (
+    SELECT
+        s.id_servicio,
+        s.nombre,
+        AVG(d.duracion)::numeric(10,2) AS duracion_media_real
+    FROM servicios s
+    JOIN detalles  d ON d.id_servicio = s.id_servicio
+    GROUP BY
+        s.id_servicio,
+        s.nombre
+),
+top5_servicios AS (
+    SELECT *
+    FROM duracion_servicio
+    ORDER BY
+        duracion_media_real DESC,
+        id_servicio
+    LIMIT 5
+),
+peluquera_por_servicio AS (
+    SELECT
+        d.id_servicio,
+        d.id_peluquera,
+        COUNT(*) AS num_servicios,
+        RANK() OVER (
+            PARTITION BY d.id_servicio
+            ORDER BY COUNT(*) DESC
+        ) AS rnk
+    FROM detalles d
+    GROUP BY
+        d.id_servicio,
+        d.id_peluquera
+)
+SELECT
+    t.id_servicio,
+    t.nombre  AS servicio,
+    t.duracion_media_real,
+    pps.id_peluquera,
+    pe.nombre  AS nombre_peluquera,
+    pe.apellidos  AS apellidos_peluquera,
+    pps.num_servicios
+FROM top5_servicios t
+JOIN peluquera_por_servicio pps
+    ON pps.id_servicio = t.id_servicio
+   AND pps.rnk = 1            
+JOIN peluqueras pe
+    ON pe.id_peluquera = pps.id_peluquera
+ORDER BY
+    t.duracion_media_real DESC,
+    t.id_servicio,
+    pps.num_servicios DESC,
+    pps.id_peluquera;
